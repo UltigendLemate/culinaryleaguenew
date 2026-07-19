@@ -3,16 +3,10 @@
 import { useEffect } from "react";
 import Lenis from "lenis";
 
-declare global {
-  interface Window {
-    lenis?: Lenis;
-  }
-}
-
 export default function SmoothScroll() {
   useEffect(() => {
     const lenis = new Lenis({ lerp: 0.12 });
-    window.lenis = lenis;
+    (window as unknown as { lenis?: Lenis }).lenis = lenis;
 
     let raf = 0;
     const loop = (time: number) => {
@@ -24,7 +18,7 @@ export default function SmoothScroll() {
     return () => {
       cancelAnimationFrame(raf);
       lenis.destroy();
-      delete window.lenis;
+      (window as unknown as { lenis?: Lenis }).lenis = undefined;
     };
   }, []);
 
